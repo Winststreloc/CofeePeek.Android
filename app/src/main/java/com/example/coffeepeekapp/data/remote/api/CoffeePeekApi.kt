@@ -20,9 +20,15 @@ interface CoffeePeekApi {
     @GET("api/CoffeeShop")
     suspend fun getCoffeeShops(
         @Query("cityId") cityId: Int? = null,
-        @Header("X-Page-Number") pageNumber: Int = 1,
-        @Header("X-Page-Size") pageSize: Int = 10
+        @Query("pageNumber") pageNumber: Int = 1,
+        @Query("pageSize") pageSize: Int = 10
     ): ApiResponse<GetCoffeeShopsResponse>
+    
+    /**
+     * Get list of cities
+     */
+    @GET("api/Internal/cities")
+    suspend fun getCities(): ApiResponse<com.example.coffeepeekapp.data.remote.dto.GetCitiesResponse>
 }
 
 

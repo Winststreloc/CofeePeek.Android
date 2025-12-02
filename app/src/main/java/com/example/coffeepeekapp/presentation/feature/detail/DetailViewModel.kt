@@ -3,20 +3,18 @@ package com.example.coffeepeekapp.presentation.feature.detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.coffeepeekapp.domain.model.CoffeeShop
-import com.example.coffeepeekapp.domain.repository.CoffeeShopRepository
+import com.example.coffeepeekapp.domain.usecase.GetCoffeeShopByIdUseCase
+import com.example.coffeepeekapp.domain.util.Result
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 
 @HiltViewModel
 class DetailViewModel @Inject constructor(
-    private val repository: CoffeeShopRepository
+    private val getCoffeeShopByIdUseCase: GetCoffeeShopByIdUseCase
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow<DetailUiState>(DetailUiState.Loading)
@@ -24,28 +22,12 @@ class DetailViewModel @Inject constructor(
     
     fun loadCoffeeShop(shopId: Int) {
         viewModelScope.launch {
-            _uiState.value = DetailUiState.Loading
-            try {
-                // For now, we'll get all shops and find the one with matching ID
-                // In a real app, you'd have a getCoffeeShopById method in the repository
-                val shops = repository.getCoffeeShops()
-                    .catch { e ->
-                        if (e is CancellationException) throw e
-                        throw e
-                    }
-                    .first()
-                
-                val shop = shops.find { it.id == shopId }
-                if (shop != null) {
-                    _uiState.value = DetailUiState.Success(shop)
-                } else {
-                    _uiState.value = DetailUiState.Error("Coffee shop not found")
+            getCoffeeShopByIdUseCase(shopId).collect { result ->
+                _uiState.value = when (result) {
+                    is Result.Loading -> DetailUiState.Loading
+                    is Result.Success -> DetailUiState.Success(result.data)
+                    is Result.Error -> DetailUiState.Error(result.message)
                 }
-            } catch (e: CancellationException) {
-                // Re-throw cancellation to respect coroutine cancellation
-                throw e
-            } catch (e: Exception) {
-                _uiState.value = DetailUiState.Error(e.message ?: "Unknown error")
             }
         }
     }
