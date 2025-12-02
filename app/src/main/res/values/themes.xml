@@ -1,0 +1,10 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <!-- Since we use Jetpack Compose, we use a basic theme for the Activity -->
+    <style name="Base.Theme.CoffeePeekApp" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- Customize your light theme here. -->
+        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    </style>
+
+    <style name="Theme.CoffeePeekApp" parent="Base.Theme.CoffeePeekApp" />
+</resources>
